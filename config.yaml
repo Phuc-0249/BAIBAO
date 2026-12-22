@@ -1,0 +1,71 @@
+# ==============================================================================
+# Shared Configuration - Enhanced I-JEPA on IP102 Detection
+# Adaptive SAM Semantic Masking + Hybrid Loss (Smooth L1 + InfoNCE)
+# ==============================================================================
+
+project:
+  name: "IP102_Unified_Paper"
+  base_dir: "/content/drive/MyDrive/IP102_Unified_Paper"
+  local_data_dir: "/content/ip102_det"  # Giải nén IP102_det.zip vào đây để train nhanh
+
+paths:
+  data_dir: "/content/drive/MyDrive/IP102_Unified_Paper/01_data"
+  zip_file: "/content/drive/MyDrive/IP102_Unified_Paper/01_data/IP102_det.zip"
+  train_json: "/content/drive/MyDrive/IP102_Unified_Paper/01_data/train.json"
+  val_json: "/content/drive/MyDrive/IP102_Unified_Paper/01_data/val.json"
+  test_json: "/content/drive/MyDrive/IP102_Unified_Paper/01_data/test.json"
+  cache_dir: "/content/drive/MyDrive/IP102_Unified_Paper/02_cache"
+  sam_mask_cache: "/content/drive/MyDrive/IP102_Unified_Paper/02_cache/sam_masks"
+  ckpt_ijepa_dir: "/content/drive/MyDrive/IP102_Unified_Paper/03_checkpoints/ijepa"
+  ckpt_det_dir: "/content/drive/MyDrive/IP102_Unified_Paper/03_checkpoints/detectors"
+  logs_dir: "/content/drive/MyDrive/IP102_Unified_Paper/04_logs_metrics"
+  figures_dir: "/content/drive/MyDrive/IP102_Unified_Paper/05_figures"
+
+# Chuẩn thực nghiệm bắt buộc dùng chung
+common:
+  seeds: [42, 123, 2026]
+  screening_seed: 42
+  precision: "bf16"       # Tối ưu cho Colab Pro A100
+  image_size: 224
+  num_workers: 4
+  num_classes: 102        # IP102 Detection
+
+# Backbone I-JEPA (chốt 1 loại duy nhất: "vit_base" hoặc "vit_large")
+backbone:
+  name: "vit_base"        # Đổi thành "vit_large" nếu nhóm chốt ViT-L
+  patch_size: 16
+  ema_momentum: 0.996
+
+# Tham số Pre-training I-JEPA
+pretrain:
+  epochs: 100
+  batch_size: 64
+  learning_rate: 1.5e-4
+  weight_decay: 0.05
+  warmup_epochs: 10
+  save_every: 5           # Lưu last.pt về Drive mỗi 5 epoch phòng rớt mạng
+
+# Nhóm Bình & Cường: Adaptive SAM Semantic Masking
+masking:
+  strategy: "adaptive_sam" # "random_block" hoặc "adaptive_sam"
+  max_area_ratio: 0.70     # Lưu cache tới 70%; lọc khi ablation
+  ablation_area_ratios: [0.25, 0.50, 0.70]
+  balance_tokens_with_random: true
+
+# Nhóm Hiệp & Anh: Hybrid Loss (Smooth L1 + InfoNCE)
+loss:
+  type: "hybrid"           # "l1", "cosine", "smooth_l1", hoặc "hybrid"
+  alpha: 0.50              # Trọng số cân bằng (chốt lại sau Tuần 2)
+  tau: 0.10                # Nhiệt độ InfoNCE (chốt lại sau Tuần 2)
+  smooth_l1_beta: 1.0
+  ablation_alphas: [0.25, 0.50, 0.75]
+  ablation_taus: [0.05, 0.10, 0.20]
+
+# Huấn luyện Detector (RetinaNet / Faster R-CNN)
+detector:
+  models: ["retinanet", "fasterrcnn"]
+  epochs: 36
+  batch_size: 16
+  learning_rate: 1.0e-4
+  weight_decay: 1.0e-4
+  save_every: 3
