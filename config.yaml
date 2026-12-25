@@ -28,7 +28,7 @@ common:
   precision: "bf16"       # Tối ưu cho Colab Pro A100
   image_size: 224
   num_workers: 4
-  num_classes: 102        # IP102 Detection
+  num_classes: 97        # IP102 Detection
 
 # Backbone I-JEPA (chốt 1 loại duy nhất: "vit_base" hoặc "vit_large")
 backbone:
