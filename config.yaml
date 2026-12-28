@@ -28,7 +28,7 @@ common:
   precision: "bf16"       # Tối ưu cho Colab Pro A100
   image_size: 224
   num_workers: 4
-  num_classes: 102        # IP102 Detection
+  num_classes: 97        # IP102 Detection
 
 # Backbone I-JEPA (chốt 1 loại duy nhất: "vit_base" hoặc "vit_large")
 backbone:
@@ -38,7 +38,7 @@ backbone:
 
 # Tham số Pre-training I-JEPA
 pretrain:
-  epochs: 100
+  epochs: 30
   batch_size: 64
   learning_rate: 1.5e-4
   weight_decay: 0.05
@@ -64,7 +64,7 @@ loss:
 # Huấn luyện Detector (RetinaNet / Faster R-CNN)
 detector:
   models: ["retinanet", "fasterrcnn"]
-  epochs: 36
+  epochs: 30
   batch_size: 16
   learning_rate: 1.0e-4
   weight_decay: 1.0e-4
